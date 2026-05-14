@@ -1,0 +1,39 @@
+models:
+  - name: stg_stripe__payments
+    description: Stagind model for payments table 
+    columns: 
+      - name: payment_id
+        description: primary key
+        data_tests: 
+          - unique
+          - not_null
+
+      - name: order_id
+        description: foreign key from orders
+        data_tests:
+        - not_null
+        - relationships:
+            arguments:
+              to: ref('stg_jaffle_shop__orders')
+              field: order_id
+        
+      - name: payment_method
+        description: Payment method used on an order
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - bank_transfer
+                  - coupon
+                  - gift_card
+                  - credit_card
+                  - debit_card
+
+      - name: payment_status
+        description: Payment status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: 
+                  - success
+                  - fail

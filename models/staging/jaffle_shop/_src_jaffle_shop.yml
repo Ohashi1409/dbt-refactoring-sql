@@ -1,0 +1,53 @@
+sources:
+  - name: jaffle_shop
+    database: raw
+    schema: jaffle_shop
+    tables:
+      - name: customers
+        description: Customers Raw data
+        columns: 
+          - name: id
+            description: primary key
+            data_tests: 
+              - unique
+              - not_null
+
+      - name: orders
+        description: Orders Raw Data
+        columns: 
+          - name: id
+            description: primary key
+            data_tests: 
+              - unique 
+              - not_null
+            
+          - name: user_id
+            description: foreign key from customers raw data
+            data_tests:
+              - not_null
+              - relationships: 
+                  arguments:
+                    to: source('jaffle_shop', 'customers')
+                    field: id
+              
+          - name: status
+            description: order status
+            data_tests: 
+              - accepted_values:
+                  arguments:
+                    values:
+                      - completed
+                      - placed
+                      - shipped
+                      - returned
+                      - return_pending
+                      
+        config:
+          freshness:
+            warn_after:
+              count: 12 
+              period: hour
+            error_after:
+              count: 1
+              period: day
+          loaded_at_field: _etl_loaded_at
